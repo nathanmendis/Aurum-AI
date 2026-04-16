@@ -6,7 +6,8 @@ This plan is optimized for a **hackathon timeline**, focusing on the Core MVPs a
 
 ## 📅 Phase 1: Foundation & Admin Base (Hours 0-4)
 - [ ] **Backend Setup**: Initialize FastAPI with **Poetry**. Configure CORS.
-- [ ] **Project Structure**: Create `app/services`, `app/api`, and `app/models`.
+- [ ] **Project Structure**: Create `app/services`, `app/api`, and `app/graph` folders.
+- [ ] **Orchestration**: Install and initialize **LangGraph** State Definitions.
 - [ ] **Admin Console (Draft)**:
     - [ ] Create a "Users" table in React.
     - [ ] Integrate **Gmail API** to send unique session links.
@@ -15,24 +16,30 @@ This plan is optimized for a **hackathon timeline**, focusing on the Core MVPs a
 ## 🎙️ Phase 2: AI Video & Voice (Hours 4-10)
 - [ ] **WebRTC**: Live camera/mic capture in React.
 - [ ] **Audio Pipeline**: 
-    - [ ] Real-time chunking (3s).
-    - [ ] `faster-whisper` integration on Backend.
-- [ ] **LLM Integration**:
-    - [ ] Groq/Llama-3 for ultra-fast conversational extraction.
-    - [ ] Live UI sync: Show transcript and extracted data updating as the user talks.
+    - [ ] **VAD Integration**: Filter silence to save tokens and reduce lag.
+    - [ ] `faster-whisper` streaming transcription.
+- [ ] **LangGraph Nodes**:
+    - [ ] `Extraction Node`: Groq/Llama-3 integration.
+    - [ ] **Streaming TTS**: Initialize ElevenLabs/FastLocal TTS for sentence-by-sentence playback.
 
 ## 🪪 Phase 3: Triple-Layer KYC (Hours 10-16)
-- [ ] **Layer 1 (Liveness)**: `MediaPipe` integration for blink/motion detection.
+- [ ] **Layer 1 (Liveness)**: `MediaPipe` integration.
 - [ ] **Layer 2 (Aadhaar)**: 
     - [ ] Snap ID feature.
     - [ ] OCR extraction (Name/DOB/ID#).
-    - [ ] Face Match: Live vs Aadhaar Photo.
+- [ ] **UX Optimization**:
+    - [ ] **Filler Speech**: Implementing "Aha", "I see", and "Processing your ID..." transitions to mask CV latency.
 - [ ] **Layer 4 (Handwritten Challenge)**: 
-    - [ ] Generate 4-digit code in Backend.
-    - [ ] OCR logic to read handwriting from a captured frame.
+    - [ ] Generate 4-digit code in **Graph State**.
+    - [ ] OCR logic to read handwriting.
 
 ## ⚖️ Phase 4: Decision Engine & Admin Audit (Hours 16-20)
-- [ ] **Logic**: Final Trust Score calculation (Face + ID + Challenge).
+- [ ] **Performance Benchmarking**: Ensure end-to-end response time is < 800ms.
+- [ ] **Form Generation**: 
+    - [ ] Create a "Final Loan Form" template.
+    - [ ] Use the **LangGraph Final State** to auto-fill the form.
+    - [ ] Implement "Download as PDF" feature for the borrower.
+- [ ] **Persistence**: Ensure LangGraph Checkpoints are saved.
 - [ ] **Admin Details**:
     - [ ] "Session Audit" view to show transcripts and saved recordings.
     - [ ] Decision logs (Why they were approved/rejected).
@@ -42,11 +49,11 @@ This plan is optimized for a **hackathon timeline**, focusing on the Core MVPs a
     - [ ] Create `Dockerfile` and `docker-compose.yml`.
     - [ ] Ensure all dependencies are locked via `poetry.lock`.
 - [ ] **Animations**: Framer Motion for premium feel.
-- [ ] **Backup**: Record a "Golden Path" demo video.
 - [ ] **Docs**: Final check of the `technical_doc.md`.
 
 ---
 
 ## 🛠️ Tooling
+- **Orchestration**: **LangGraph**, LangChain.
 - **Backend**: FastAPI, Poetry, Docker, `faster-whisper`, `groq`, `opencv-python`.
 - **Frontend**: React, Tailwind, `framer-motion`.

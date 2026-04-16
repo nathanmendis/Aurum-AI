@@ -1,60 +1,81 @@
 # 🧠 ML Module: NLP & Speech Intelligence
 
-This module handles the core "Brain" of the system: Speech-to-Text (STT) and Large Language Model (LLM) reasoning.
+This module handles the core "Brain" of the system: Speech-to-Text (STT) and Large Language Model (LLM) reasoning, orchestrated by **LangGraph** with a focus on **Ultra-Low Latency**.
 
 ---
 
 ## 🎙️ Speech-to-Text: Faster-Whisper
-**Objective**: Convert streaming audio chunks into high-accuracy text with minimal latency.
+**Objective**: Convert streaming audio chunks into high-accuracy text with <300ms latency.
 
-### Workflow Diagram: Speech-to-Extraction Loop
+### ⚡ Latency Optimization Strategy
+To achieve a "real-time call feel," we implement the following:
+1. **VAD (Voice Activity Detection)**: Processes audio only when speech is detected, preventing the LLM from processing silence.
+2. **Streaming Transcriptions**: Provide interim results to the UI so the borrower sees their words appear instantly.
+3. **Groq + Llama-3-70B**: Utilizing Groq LPU technology for <500ms Token-to-Speech latency.
+4. **Streaming TTS**: The system starts speaking the first sentence of the response while the rest of the text is still being generated.
+
+### Workflow Diagram: LangGraph Orchestration
 ```mermaid
 graph TD
     A[User Speaks] --> B[Audio Packet Layer]
-    B --> C{Voice Detected?}
-    C -- No --> B
-    C -- Yes --> D[Faster-Whisper STT]
-    D --> E[Text Context Buffer]
-    E --> F[Llama-3 Agent]
-    F --> G{All Info Found?}
-    G -- No --> H[Generate Follow-up Question]
-    G -- Yes --> I[Trigger KYC Step]
-    H --> J[TTS: Speak Question]
+    B --> C{VAD Logic}
+    C -- Speech --> D[Faster-Whisper STT]
+    D --> E[Text Buffer]
+    E --> F[LangGraph Orchestrator]
+    
+    subgraph LangGraph Nodes
+    F --> G[Extraction Node]
+    G --> H{Complete?}
+    H -- No --> I[Question Node]
+    H -- Yes --> J[KYC Transition]
+    end
+
+    I --> K[Streaming TTS Output]
+    K --> L[Fillers/Thinking Speech]
 ```
 
 ### Implementation Logic:
 1. **Audio Chunking**: Receive 16kHz mono audio via WebSocket or chunked POST.
-2. **Language Detection**: Set `language=None` in `model.transcribe()` to allow automatic detection. Supports 99+ languages including **English (en), Hindi (hi), and Marathi (mr)**.
-3. **VAD (Voice Activity Detection)**: Use Whisper's internal VAD to ignore silence and only process actual speech.
+2. **Language Detection**: Set `language=None` in `model.transcribe()` for EN/HI/MR support.
+3. **VAD (Voice Activity Detection)**: Use Whisper's internal VAD to ignore silence.
 4. **Transcribe**:
    - Model: `base`
-   - Compute: `int8`
-   - Device: `cpu`
-5. **Post-Processing**: Normalize text before sending to LLM.
-
-### Workflow:
-`Audio Stream` $\rightarrow$ `Buffer (2.5s)` $\rightarrow$ `VAD Filter` $\rightarrow$ `Whisper Inference` $\rightarrow$ `Text Fragment` $\rightarrow$ `LLM Context`.
+   - Compute: `int8` (CPU optimized)
+5. **Post-Processing**: Normalize text before sending to the Graph.
 
 ---
 
-## 🧠 LLM Engine: Llama-3 (Agentic Extraction)
-**Objective**: Understand intent, extract structured loan data, and manage the conversation flow.
+## 🧠 LLM Engine: LangGraph + Llama-3
+**Objective**: Instead of a simple loop, use **LangGraph** to manage the state machine of the conversation.
+
+### Why LangGraph?
+- **State Management**: Persists the "Loan Application State" across turns automatically.
+- **Conditional Logic**: Rules for when to move from "Interview" to "KYC".
+- **Redo Loops**: If the CV module fails (blurry ID), the graph cycles back to the "Ask for ID" node.
 
 ### Implementation Logic:
-- **System Prompt**: Defines the "Loan Officer" persona and the required data schema.
-- **State Integration**: The LLM receives the *current state* of extracted data in every prompt to avoid asking redundant questions.
-- **JSON Mode**: Forced output format for data extraction.
+- **State Schema**: A Pydantic model defining `name`, `income`, `employment_status`, and `current_step`.
+- **System Prompt**: Defines the "Loan Officer" persona.
+- **Nodes**:
+    - `extract`: Uses LLM to find info in transcript.
+    - `form_check`: Logic to see if we have enough info to move to KYC.
+    - `ask_question`: Generates the next follow-up.
 
-### Example System Prompt:
-```text
-You are an AI Loan Officer. Extract the following fields: [name, income, employment]. 
-If a field is mentioned, return it in JSON: {"income": 50000}.
-If a field is missing, ask a polite follow-up. 
-Always stay professional and supportive.
+### Example LangGraph State:
+```json
+{
+  "borrower_data": {
+    "name": "Nathan",
+    "income": null,
+    "employment": "Software Engineer"
+  },
+  "current_node": "extract",
+  "history": [...]
+}
 ```
 
 ### Extraction Workflow:
-1. **Input**: User transcript + `{"name": "Nathan", "income": null}`.
-2. **Analysis**: LLM detects "I work at Google as a dev".
-3. **Action**: Extract `{"employment": "Google Dev"}` and generate the next response: "Great, and what is your monthly income?".
-4. **Output**: Return a JSON object containing both the `data_delta` and the `speech_response`.
+1. **Input**: User transcript $\rightarrow$ `Extraction Node`.
+2. **Process**: LLM updates the state (e.g., adds `income`).
+3. **Transition**: `Conditional Edge` checks if all mandatory fields are filled.
+4. **Output**: If incomplete, trigger `Question Node`. If complete, transition the entire system to `KYC Node`.

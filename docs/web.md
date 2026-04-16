@@ -13,6 +13,7 @@ Experimental, high-tech, and minimal friction.
 - **`DataSidepane.jsx`**: A "Magic Form" that highlights fields (Name, Income, etc.) in green as they are extracted by the AI.
 - **`ChallengeOverlay.jsx`**: A modal that appears during the "Handwritten Challenge" phase, displaying the 4-digit code.
 - **`OfferSplash.jsx`**: A celebratory component for the final loan approval with confetti and EMI sliders.
+- **`LoanFormSummary.jsx`**: A downloadable "Zero-Form" summary. Once the call is ends, the AI populates a formal PDF-like view on the screen using the extracted transcript data for the user to sign and confirm.
 
 ---
 

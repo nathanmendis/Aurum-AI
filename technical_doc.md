@@ -2,7 +2,7 @@
 
 ## 🏗️ Project Overview
 
-This project is an end-to-end, AI-driven loan origination system that replaces traditional forms with a live, interactive video conversation. It leverages state-of-the-art Speech-to-Text (STT), Large Language Models (LLM), and Computer Vision (CV) to automate data capture, KYC verification, and risk assessment.
+This project is an end-to-end, AI-driven loan origination system that replaces traditional forms with a live, interactive video conversation. It leverages **LangGraph** for multi-agent state orchestration, alongside Speech-to-Text (STT), Large Language Models (LLM), and Computer Vision (CV) to automate data capture and KYC verification.
 
 ---
 
@@ -16,17 +16,17 @@ The system solves digital loan origination challenges (drop-offs, fraud, operati
 
 | Document | Description |
 |----------|-------------|
-| [🚀 Implementation Plan](./docs/implementation_plan.md) | Phased roadmap focusing on **Poetry** & **Docker**. |
+| [🚀 Implementation Plan](./docs/implementation_plan.md) | Phased roadmap focusing on **LangGraph**, Poetry & Docker. |
 | [🏗️ UML Diagrams](./docs/uml.md) | Sequence and Class diagrams of the architecture. |
-| [🔀 Data Flow Diagrams](./docs/dfd.md) | How data moves from Audio Step to Final Offer. |
+| [🔀 Data Flow Diagrams](./docs/dfd.md) | How data flows through the Graph from Audio to Offer. |
 | [🔌 API Details](./docs/api_details.md) | FastAPI endpoints and WebSocket schemas. |
-| [🧠 ML Module](./docs/ml.md) | STT (Whisper) and LLM (Llama-3) logic + Workflows. |
+| [🧠 ML Module](./docs/ml.md) | STT logic + **LangGraph Orchestration** nodes. |
 | [👁️ CV Module](./docs/cv.md) | Vision, Liveness, and Handwritten Digit OCR logic. |
-| [🪪 KYC Module](./docs/kyc.md) | Aadhaar validation, Match logic, and State Machine. |
+| [🪪 KYC Module](./docs/kyc.md) | Aadhaar validation and the **Graph State Machine**. |
 | [🗺️ Flowcharts](./docs/flowcharts.md) | Visual User Journey and Decision Engine logic. |
 | [🏆 Selling Points](./docs/selling_points.md) | The "Winning Pitch" for judges and investors. |
 | [🌐 Web Components](./docs/web.md) | UI/UX details and Admin Dashboard features. |
-| [🤖 Agent Build Guide](./docs/agent_working.md) | Step-by-step manual for **Poetry/Docker** execution. |
+| [🤖 Agent Build Guide](./docs/agent_working.md) | Step-by-step manual for **LangGraph** execution. |
 | [🚀 Bonus Features](./docs/bonus_features.md) | Vernacular support, Duress detection, and more. |
 
 ---
@@ -34,10 +34,10 @@ The system solves digital loan origination challenges (drop-offs, fraud, operati
 ## 🧠 3. Verification: Scalability & Practicality Analysis
 
 ### **✅ Is it Scalable?**
+- **Orchestration**: Built on **LangGraph**, allowing for complex, cyclical multi-agent workflows.
 - **Infrastructure**: Built on **FastAPI (Asynchronous)** for high concurrency.
 - **Environment**: All dependencies are locked via **Poetry** for reproducible builds.
 - **Deployment**: Full **Dockerization** support for seamless cloud deployment (AWS/Azure/GCP).
-- **Stateless Design**: Optimized for auto-scaling containers.
 
 ### **✅ Is it Practical?**
 - **Triple-Layer Security**: The **Handwritten Challenge** is a real-world defense against deepfake spoofing.
@@ -45,19 +45,22 @@ The system solves digital loan origination challenges (drop-offs, fraud, operati
 
 ### **🔥 The "WOW" Factor**
 - **Zero-Form Experience**: User talks, form "auto-fills" live.
+- **Ultra-Low Latency**: <500ms response time using **Groq** and **Streaming TTS**.
+- **Human-Like Interaction**: The AI uses **Filler Speech** ("Uh-huh", "Let me check...") to mask background processing times, making it feel like a live human call.
 - **Interactive Security**: The AI directs the user to write codes and show ID card details.
 
 ---
 
 ## 🔄 4. Key Functional Flow
 1. **Entry**: Admin sends link via Gmail API $\rightarrow$ User entry.
-2. **Interview**: LLM extracts data from vernacular audio (EN, HI, MR).
+2. **Interview**: **LangGraph** Extraction Node pulls data from audio.
 3. **Verification**: 
     - Liveness check + Face Match.
     - Aadhaar OCR extraction.
-    - **Handwritten Challenge** verification.
-4. **Decisioning**: Trust score determines the offer.
-5. **Offer**: Instant approval display on React UI.
+    - **Handwritten Challenge** (Managed by the Graph's Security Node).
+4. **Decisioning**: Trust score determines the offer (Audit Node).
+5. **Form Generation**: Auto-fill a formal loan application using extracted data + transcript.
+6. **Offer**: Instant approval display on React UI with "Download Form" button.
 
 ---
 
